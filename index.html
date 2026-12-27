@@ -1,0 +1,369 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الحاسبة الشاملة لمستحقات الموظف | الخاص والحكومي والعسكري</title>
+    <meta name="description" content="احسب مستحقاتك ومكافأة نهاية الخدمة والراتب الصافي والمعاش التقاعدي للقطاع الخاص والحكومي المدني والعسكري في السعودية.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --accent: #0284c7;
+            --military: #1e3a5f;
+            --gov: #047857;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 16px; }
+        .container { max-width: 780px; margin: 16px auto; background: var(--card); border-radius: 24px; box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.14); overflow: hidden; border: 1px solid var(--border); }
+        header { background: linear-gradient(135deg, #0f766e 0%, #0d9488 45%, #1e3a5f 100%); color: #fff; padding: 36px 24px 28px; text-align: center; }
+        header .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 14px; border-radius: 99px; font-size: 0.82rem; font-weight: 700; margin-bottom: 10px; backdrop-filter: blur(4px); }
+        header h1 { font-size: 1.95rem; font-weight: 800; margin-bottom: 6px; }
+        header p { font-size: 0.96rem; opacity: 0.94; }
+
+        .sector-tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #f1f5f9; padding: 8px; gap: 8px; border-bottom: 1px solid var(--border); }
+        .sector-btn { border: 2px solid transparent; background: transparent; padding: 13px 10px; border-radius: 14px; font-weight: 800; font-size: 0.95rem; color: var(--muted); cursor: pointer; transition: 0.25s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .sector-btn:hover { background: rgba(255,255,255,0.6); color: var(--text); }
+        .sector-btn.active { background: #fff; color: var(--primary); border-color: #99f6e4; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .sector-btn.active.gov { color: var(--gov); border-color: #a7f3d0; }
+        .sector-btn.active.mil { color: var(--military); border-color: #bfdbfe; }
+
+        .sub-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .sub-btn { border: 1.5px solid var(--border); background: #f8fafc; padding: 7px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s; }
+        .sub-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+        .section { display: none; padding: 26px 24px; animation: fadeIn 0.25s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .tool-panel { display: none; }
+        .tool-panel.active { display: block; }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.93rem; }
+        .hint { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; display: block; }
+        input, select { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 11px; font-size: 1rem; color: var(--text); background: #fff; transition: 0.2s; }
+        input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14); }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .btn { width: 100%; background: var(--primary); color: #fff; border: none; padding: 13px; border-radius: 12px; font-size: 1.04rem; font-weight: 700; cursor: pointer; transition: 0.2s; margin-top: 6px; }
+        .btn:hover { filter: brightness(0.92); transform: translateY(-1px); }
+        .btn.gov { background: var(--gov); }
+        .btn.mil { background: var(--military); }
+        .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); font-size: 0.9rem; padding: 10px; }
+        .btn-outline:hover { background: #f8fafc; }
+
+        .result-box { display: none; margin-top: 20px; padding: 20px; background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 16px; text-align: center; }
+        .result-box.gov { background: #ecfdf5; border-color: #a7f3d0; }
+        .result-box.mil { background: #eff6ff; border-color: #bfdbfe; }
+        .result-box h2 { font-size: 0.94rem; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+        .result-amount { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+        .result-box.gov .result-amount { color: var(--gov); }
+        .result-box.mil .result-amount { color: var(--military); }
+        .details { text-align: right; font-size: 0.91rem; border-top: 1px dashed #cbd5e1; padding-top: 12px; margin-top: 10px; }
+        .details p { margin-bottom: 6px; }
+        .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+        .support-bar { margin: 0 24px 20px; padding: 14px 18px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .support-bar span { font-size: 0.92rem; font-weight: 700; color: #92400e; }
+        .support-btn { background: #f59e0b; color: #fff; text-decoration: none; padding: 8px 18px; border-radius: 9px; font-weight: 700; font-size: 0.88rem; transition: 0.2s; }
+        .support-btn:hover { background: #d97706; }
+
+        footer { text-align: center; padding: 16px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); background: #f8fafc; }
+
+        @media (max-width: 600px) {
+            .sector-tabs, .row-2, .result-actions { grid-template-columns: 1fr; }
+            .support-bar { justify-content: center; text-align: center; }
+        }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .container { box-shadow: none; border: none; margin: 0; max-width: 100%; }
+            .sector-tabs, .sub-tabs, .btn, .result-actions, .support-bar { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="badge">شامل جميع القطاعات في السعودية</div>
+        <h1>الحاسبة الشاملة لمستحقات الموظف</h1>
+        <p>القطاع الخاص • القطاع الحكومي المدني • القطاع العسكري</p>
+    </header>
+
+    <!-- اختيار القطاع -->
+    <div class="sector-tabs">
+        <button class="sector-btn active" onclick="openSector('private', this)">القطاع الخاص</button>
+        <button class="sector-btn gov" onclick="openSector('gov', this)">الحكومي المدني</button>
+        <button class="sector-btn mil" onclick="openSector('mil', this)">العسكريين</button>
+    </div>
+
+    <!-- 1. القطاع الخاص -->
+    <div id="sector-private" class="section active">
+        <div class="sub-tabs">
+            <button class="sub-btn active" onclick="openTool('private', 'eosb', this)">مكافأة نهاية الخدمة</button>
+            <button class="sub-btn" onclick="openTool('private', 'psal', this)">صافي الراتب والتأمينات</button>
+            <button class="sub-btn" onclick="openTool('private', 'pleave', this)">بدل الإجازة</button>
+        </div>
+
+        <div id="tool-eosb" class="tool-panel active">
+            <div class="form-group">
+                <label>سبب انتهاء العلاقة العمالية</label>
+                <select id="pReason">
+                    <option value="full">انتهاء العقد أو فسخه من صاحب العمل</option>
+                    <option value="resign">استقالة الموظف</option>
+                    <option value="art80">فسخ بموجب المادة 80 (بدون مكافأة)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>الأجر الفعلي الشهري (الأساسي + البدلات الثابتة)</label>
+                <input type="number" id="pSalary" placeholder="مثال: 8000">
+            </div>
+            <div class="row-2">
+                <div class="form-group"><span class="hint">تاريخ المباشرة</span><input type="date" id="pStart"></div>
+                <div class="form-group"><span class="hint">تاريخ نهاية الخدمة</span><input type="date" id="pEnd"></div>
+            </div>
+            <button class="btn" onclick="calcPrivateEOSB()">احسب المكافأة</button>
+            <div id="res-eosb" class="result-box">
+                <h2>إجمالي مكافأة نهاية الخدمة المستحقة</h2>
+                <div class="result-amount" id="amt-eosb">0 ريال</div>
+                <div class="details" id="det-eosb"></div>
+                <div class="result-actions">
+                    <button class="btn btn-outline" onclick="copyRes('eosb')">نسخ النتيجة</button>
+                    <button class="btn btn-outline" onclick="window.print()">طباعة / PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tool-psal" class="tool-panel">
+            <div class="form-group">
+                <label>الجنسية</label>
+                <select id="pNat">
+                    <option value="saudi">سعودي (خصم التأمينات وساند 9.75%)</option>
+                    <option value="non">غير سعودي (بدون خصم)</option>
+                </select>
+            </div>
+            <div class="row-2">
+                <div class="form-group"><label>الراتب الأساسي</label><input type="number" id="pBasic" placeholder="مثال: 6000"></div>
+                <div class="form-group"><label>بدل السكن</label><input type="number" id="pHouse" placeholder="مثال: 1500" value="0"></div>
+            </div>
+            <div class="form-group"><label>بدلات أخرى (نقل، اتصال...)</label><input type="number" id="pOther" placeholder="مثال: 500" value="0"></div>
+            <button class="btn" onclick="calcPrivateSalary()">احسب صافي الراتب</button>
+            <div id="res-psal" class="result-box">
+                <h2>صافي الراتب الشهري</h2>
+                <div class="result-amount" id="amt-psal">0 ريال</div>
+                <div class="details" id="det-psal"></div>
+                <div class="result-actions">
+                    <button class="btn btn-outline" onclick="copyRes('psal')">نسخ النتيجة</button>
+                    <button class="btn btn-outline" onclick="window.print()">طباعة / PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tool-pleave" class="tool-panel">
+            <div class="form-group"><label>الأجر الفعلي الشهري</label><input type="number" id="plSalary" placeholder="مثال: 8000"></div>
+            <div class="form-group"><label>عدد أيام رصيد الإجازة</label><input type="number" id="plDays" placeholder="مثال: 21"></div>
+            <button class="btn" onclick="calcPrivateLeave()">احسب بدل الإجازة</button>
+            <div id="res-pleave" class="result-box">
+                <h2>قيمة بدل الإجازة المستحق</h2>
+                <div class="result-amount" id="amt-pleave">0 ريال</div>
+                <div class="details" id="det-pleave"></div>
+                <div class="result-actions">
+                    <button class="btn btn-outline" onclick="copyRes('pleave')">نسخ النتيجة</button>
+                    <button class="btn btn-outline" onclick="window.print()">طباعة / PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. القطاع الحكومي المدني -->
+    <div id="sector-gov" class="section">
+        <div class="form-group">
+            <label>الراتب الأساسي الشهري (المرتبة / الدرجة)</label>
+            <input type="number" id="gBasic" placeholder="مثال: 9500">
+        </div>
+        <div class="row-2">
+            <div class="form-group"><label>إجمالي البدلات الشهرية</label><input type="number" id="gAllow" placeholder="مثال: 1500" value="0"></div>
+            <div class="form-group"><label>سنوات الخدمة</label><input type="number" id="gYears" placeholder="مثال: 25" min="1"></div>
+        </div>
+        <button class="btn gov" onclick="calcGov()">احسب الراتب الصافي والمعاش التقاعدي</button>
+        <div id="res-gov" class="result-box gov">
+            <h2>المعاش التقاعدي التقديري (نظام التقاعد المدني)</h2>
+            <div class="result-amount" id="amt-gov">0 ريال</div>
+            <div class="details" id="det-gov"></div>
+            <div class="result-actions">
+                <button class="btn btn-outline" onclick="copyRes('gov')">نسخ النتيجة</button>
+                <button class="btn btn-outline" onclick="window.print()">طباعة / PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. القطاع العسكري -->
+    <div id="sector-mil" class="section">
+        <div class="form-group">
+            <label>الراتب الأساسي الشهري (حسب الرتبة والدرجة)</label>
+            <input type="number" id="mBasic" placeholder="مثال: 8500">
+        </div>
+        <div class="row-2">
+            <div class="form-group"><label>إجمالي البدلات الشهرية</label><input type="number" id="mAllow" placeholder="مثال: 3500" value="0"></div>
+            <div class="form-group"><label>سنوات الخدمة العسكرية</label><input type="number" id="mYears" placeholder="مثال: 20" min="1"></div>
+        </div>
+        <div class="form-group">
+            <label>سبب التقاعد / نهاية الخدمة</label>
+            <select id="mReason">
+                <option value="normal">تقاعد نظامي / بلوغ السن</option>
+                <option value="early">تقاعد مبكر (20 سنة فأكثر)</option>
+                <option value="less">خدمة أقل من 20 سنة (مكافأة دفعة واحدة)</option>
+            </select>
+        </div>
+        <button class="btn mil" onclick="calcMil()">احسب مستحقات وتقاعد العسكري</button>
+        <div id="res-mil" class="result-box mil">
+            <h2 id="title-mil">المعاش التقاعدي التقديري (نظام التقاعد العسكري)</h2>
+            <div class="result-amount" id="amt-mil">0 ريال</div>
+            <div class="details" id="det-mil"></div>
+            <div class="result-actions">
+                <button class="btn btn-outline" onclick="copyRes('mil')">نسخ النتيجة</button>
+                <button class="btn btn-outline" onclick="window.print()">طباعة / PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شريط الدعم -->
+    <div class="support-bar">
+        <span>أفادتك الحاسبة الشاملة؟ ادعم تطوير الموقع</span>
+        <a href="https://buymeacoffee.com/" target="_blank" rel="noopener" class="support-btn">ادعمني بكوب قهوة</a>
+    </div>
+
+    <footer>تنويه: جميع الحسابات استرشادية وتقريبية وفق أنظمة العمل والتقاعد في المملكة العربية السعودية.</footer>
+</div>
+
+<script>
+    const summaries = {};
+    const fmt = n => n.toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ريال';
+
+    function openSector(sec, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.sector-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('sector-' + sec).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function openTool(sec, tool, btn) {
+        const container = document.getElementById('sector-' + sec);
+        container.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+        container.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tool-' + tool).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function calcPrivateEOSB() {
+        const r = document.getElementById('pReason').value;
+        const sal = parseFloat(document.getElementById('pSalary').value) || 0;
+        const s = document.getElementById('pStart').value, e = document.getElementById('pEnd').value;
+        if (sal <= 0 || !s || !e) return alert('يرجى إدخال الراتب والتاريخين.');
+        const diffDays = (new Date(e) - new Date(s)) / (1000 * 60 * 60 * 24);
+        if (diffDays <= 0) return alert('تاريخ نهاية الخدمة يجب أن يكون بعد تاريخ المباشرة.');
+        const ty = diffDays / 365;
+        const y = Math.floor(diffDays / 365), m = Math.floor((diffDays % 365) / 30), d = Math.floor((diffDays % 365) % 30);
+        let base = ty <= 5 ? ty * (sal / 2) : (5 * (sal / 2)) + ((ty - 5) * sal);
+        let final = base, note = 'المكافأة كاملة وفق المادة 84.';
+        if (r === 'art80') { final = 0; note = 'لا يستحق مكافأة بموجب المادة 80.'; }
+        else if (r === 'resign') {
+            if (ty < 2) { final = 0; note = 'استقالة أقل من سنتين: لا يستحق مكافأة.'; }
+            else if (ty < 5) { final = base / 3; note = 'استقالة (2 إلى أقل من 5 سنوات): ثلث المكافأة.'; }
+            else if (ty < 10) { final = (base * 2) / 3; note = 'استقالة (5 إلى أقل من 10 سنوات): ثلثي المكافأة.'; }
+            else { note = 'استقالة بعد 10 سنوات فأكثر: المكافأة كاملة.'; }
+        }
+        document.getElementById('amt-eosb').innerText = fmt(final);
+        document.getElementById('det-eosb').innerHTML = `<p><strong>مدة الخدمة:</strong> ${y} سنة، ${m} شهر، ${d} يوم</p><p><strong>ملاحظة:</strong> ${note}</p>`;
+        document.getElementById('res-eosb').style.display = 'block';
+        summaries.eosb = `مكافأة نهاية الخدمة (خاص): ${fmt(final)}\nالمدة: ${y} سنة و${m} شهر و${d} يوم`;
+    }
+
+    function calcPrivateSalary() {
+        const nat = document.getElementById('pNat').value;
+        const b = parseFloat(document.getElementById('pBasic').value) || 0;
+        const h = parseFloat(document.getElementById('pHouse').value) || 0;
+        const o = parseFloat(document.getElementById('pOther').value) || 0;
+        const gross = b + h + o;
+        if (gross <= 0) return alert('يرجى إدخال الراتب الأساسي.');
+        const ded = nat === 'saudi' ? Math.min(b + h, 45000) * 0.0975 : 0;
+        const net = gross - ded;
+        document.getElementById('amt-psal').innerText = fmt(net);
+        document.getElementById('det-psal').innerHTML = `<p><strong>الإجمالي:</strong> ${fmt(gross)}</p><p><strong>خصم التأمينات (9.75%):</strong> ${fmt(ded)}</p>`;
+        document.getElementById('res-psal').style.display = 'block';
+        summaries.psal = `صافي الراتب (خاص): ${fmt(net)}\nالإجمالي: ${fmt(gross)}\nالخصم: ${fmt(ded)}`;
+    }
+
+    function calcPrivateLeave() {
+        const s = parseFloat(document.getElementById('plSalary').value) || 0;
+        const d = parseFloat(document.getElementById('plDays').value) || 0;
+        if (s <= 0 || d <= 0) return alert('يرجى إدخال الراتب وعدد الأيام.');
+        const daily = s / 30, total = daily * d;
+        document.getElementById('amt-pleave').innerText = fmt(total);
+        document.getElementById('det-pleave').innerHTML = `<p><strong>أجر اليوم:</strong> ${fmt(daily)}</p><p><strong>الأيام:</strong> ${d} يوم</p>`;
+        document.getElementById('res-pleave').style.display = 'block';
+        summaries.pleave = `بدل الإجازة (خاص): ${fmt(total)}\nأجر اليوم: ${fmt(daily)}`;
+    }
+
+    function calcGov() {
+        const b = parseFloat(document.getElementById('gBasic').value) || 0;
+        const a = parseFloat(document.getElementById('gAllow').value) || 0;
+        const y = parseFloat(document.getElementById('gYears').value) || 0;
+        if (b <= 0 || y <= 0) return alert('يرجى إدخال الراتب الأساسي وسنوات الخدمة.');
+        const ded = b * 0.09;
+        const net = (b + a) - ded;
+        const pension = Math.min((b * y) / 40, b);
+        document.getElementById('amt-gov').innerText = fmt(pension);
+        document.getElementById('det-gov').innerHTML =
+            `<p><strong>صافي الراتب الحالي (بعد خصم التقاعد 9%):</strong> ${fmt(net)}</p>` +
+            `<p><strong>مبلغ الخصم التقاعدي الشهري:</strong> ${fmt(ded)}</p>` +
+            `<p><strong>المعادلة:</strong> (الراتب الأساسي × سنوات الخدمة) ÷ 40 (بحد أقصى الراتب الأساسي).</p>`;
+        document.getElementById('res-gov').style.display = 'block';
+        summaries.gov = `التقاعد المدني التقديري: ${fmt(pension)}\nصافي الراتب الحالي: ${fmt(net)}`;
+    }
+
+    function calcMil() {
+        const b = parseFloat(document.getElementById('mBasic').value) || 0;
+        const a = parseFloat(document.getElementById('mAllow').value) || 0;
+        const y = parseFloat(document.getElementById('mYears').value) || 0;
+        const r = document.getElementById('mReason').value;
+        if (b <= 0 || y <= 0) return alert('يرجى إدخال الراتب الأساسي وسنوات الخدمة.');
+        const ded = b * 0.09;
+        const net = (b + a) - ded;
+        if (r === 'less') {
+            const pct = y < 10 ? 0.10 : 0.11;
+            const lump = (b * 12) * y * pct;
+            document.getElementById('title-mil').innerText = 'مكافأة الدفعة الواحدة التقديرية (أقل من 20 سنة)';
+            document.getElementById('amt-mil').innerText = fmt(lump);
+            document.getElementById('det-mil').innerHTML =
+                `<p><strong>صافي الراتب الحالي (بعد خصم 9%):</strong> ${fmt(net)}</p>` +
+                `<p><strong>النسبة المطبقة:</strong> ${pct * 100}% عن كل سنة خدمة.</p>`;
+            summaries.mil = `مكافأة العسكري (دفعة واحدة): ${fmt(lump)}`;
+        } else {
+            const pension = Math.min((b * y) / 35, b);
+            document.getElementById('title-mil').innerText = 'المعاش التقاعدي التقديري (نظام التقاعد العسكري)';
+            document.getElementById('amt-mil').innerText = fmt(pension);
+            document.getElementById('det-mil').innerHTML =
+                `<p><strong>صافي الراتب الحالي (بعد خصم التقاعد 9%):</strong> ${fmt(net)}</p>` +
+                `<p><strong>مبلغ الخصم التقاعدي الشهري:</strong> ${fmt(ded)}</p>` +
+                `<p><strong>المعادلة:</strong> (الراتب الأساسي × سنوات الخدمة) ÷ 35 (بحد أقصى الراتب الأساسي).</p>`;
+            summaries.mil = `المعاش التقاعدي العسكري التقديري: ${fmt(pension)}\nصافي الراتب الحالي: ${fmt(net)}`;
+        }
+        document.getElementById('res-mil').style.display = 'block';
+    }
+
+    function copyRes(key) {
+        if (summaries[key]) navigator.clipboard.writeText(summaries[key]).then(() => alert('تم نسخ النتيجة بنجاح!'));
+    }
+</script>
+</body>
+</html>
+
+
